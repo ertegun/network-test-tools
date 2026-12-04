@@ -174,6 +174,12 @@ Uygulama 10 modülden oluşur. Her modül sol menüde ayrı bir sayfadır. Tüm 
 - **Whois ve IP konum bilgisi:** alan adı ve IP için kayıt sahibi, ASN, ülke.
 - **Alt ağ hesaplayıcı:** CIDR, ağ adresi, broadcast, kullanılabilir IP aralığı ve sayısı.
 
+### Ek — Hızlı komutlar
+
+- Her işletim sistemi için sık kullanılan ağ komutları (ör. Windows'ta `ipconfig /flushdns`), kısa açıklaması, kopyala ve çalıştır butonu.
+- Yalnızca sabit listedeki komutlar çalışır (`src/shared/commands.ts`); yönetici gerektirenler yetkili yardımcıyla (`command.run`) çalışır ve denetim günlüğüne yazılır.
+- Başka işletim sisteminin komutları başvuru için gösterilir, çalıştırılamaz.
+
 ## Fonksiyonel olmayan gereksinimler
 
 **Güvenlik**
@@ -218,6 +224,11 @@ Uygulama 10 modülden oluşur. Her modül sol menüde ayrı bir sayfadır. Tüm 
 ## Yol haritası
 
 &#91;embedded content: yol haritası · 4 faz, 3 kapı\]
+
+**İş sırası** (yapılanlar: M1, M2, M7, M8, DNS değiştirici, SMTP testi, hızlı komutlar):
+
+1. M4 — Bağlantı teşhisi (sürekli ping, traceroute/MTR, MTU, HTTP/TLS kontrolü)
+2. M6 — Teşhis raporu (PDF/PNG; M4 sonuçlarını kullanır)
 
 Fazlar sırayla ilerler; bir sonraki faza kapıdaki koşul sağlanınca geçilir. Süre tahminleri ekip tarafından ilk prototipten sonra eklenecek.
 
@@ -276,5 +287,5 @@ Fazlar sırayla ilerler; bir sonraki faza kapıdaki koşul sağlanınca geçilir
 - Form satırları `flex flex-wrap items-end` + alan başına `min-w-0 flex-[büyüme_küçülme_taban]` ile kurulur (alanlar alt kenardan hizalanır).
 - **Form elemanları:** yeni form elemanı yalnız `components/ui.tsx`'teki ortak çerçeveli bileşenlerle yapılır: `Input`, `Select`, `Textarea` (outlined, etiket çerçevenin üst kenarında), açma/kapama için `Switch`. Sayfalarda ham `<input>`, `<select>`, `<textarea>` yazılmaz (`tests/formFields.test.ts` kontrol eder). Tek satırlı alanlar 40 px; `Textarea` yüksekliği `className` ile serbest.
 - Kendiliğinden yapılan tek dış istek public IP sorgusudur (ayarlardan kapatılabilir).
-- **Yalnız main:** yeni dal ve worktree açılmaz; uygulama kodunu yalnız Kod yazar ve doğrudan `main`e commit eder.
-- **Push:** her commit sonrası `main` hem `github` (github.com/ertegun/network-test-tools) hem `origin` (Buzz relay) remote'una push edilir (`git push github main && git push origin main`); push edilmeyen iş bitmiş sayılmaz.
+- **Yalnız main:** kodu yalnız Claude yazar; yeni dal, worktree ya da PR açılmaz, doğrudan `main`e commit edilir.
+- **Push:** her commit sonrası `git push origin main` (`origin` = github.com/ertegun/network-test-tools, tek remote); push edilmeyen iş bitmiş sayılmaz.
