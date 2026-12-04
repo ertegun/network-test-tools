@@ -6,6 +6,7 @@
     "dns": "DNS changer",
     "hosts": "Hosts manager",
     "smtp": "SMTP test",
+    "commands": "Quick commands",
     "settings": "Settings"
   },
   "common": {
@@ -302,6 +303,59 @@
         "required": "Recipient is required.",
         "invalid": "Enter a valid email address."
       }
+    }
+  },
+  "commands": {
+    "os": "Operating system",
+    "osName": {
+      "win32": "Windows",
+      "darwin": "macOS",
+      "linux": "Linux"
+    },
+    "help": "Frequently used network commands. Only the fixed commands in this list can run. Commands marked \"Admin\" open the system's permission prompt first and are written to the audit log.",
+    "otherOs": "This computer is not {{os}}; the commands are shown for reference only. Copy them and run them on that system.",
+    "admin": "Admin",
+    "run": "Run",
+    "runAdmin": "Request permission and run",
+    "exitCode": "Exit code: {{code}}",
+    "failed": "Could not run",
+    "noOutput": "(no output)",
+    "items": {
+      "winFlushDns": "Clears the DNS cache. Use it when a domain resolves to an old or wrong IP, or to apply a DNS/hosts change right away.",
+      "winIpconfigAll": "Shows every network adapter in detail: IP, subnet mask, gateway, DNS servers, MAC address and DHCP lease.",
+      "winDisplayDns": "Lists the entries in the DNS cache, to see which IP a domain resolved to.",
+      "winRenew": "Renews the IP address from the DHCP server. Helps when no IP was obtained (169.254.x.x) or after switching networks.",
+      "winRelease": "Releases the IP address obtained from DHCP. The connection stays down until \"ipconfig /renew\" is run.",
+      "winPing": "Sends 4 pings to Google DNS (8.8.8.8); shows internet reachability, latency and packet loss.",
+      "winTracert": "Lists the routers on the path to 8.8.8.8 (up to 15 hops), to find where the connection breaks.",
+      "winNslookup": "Resolves google.com with the system DNS server; shows whether DNS works and which server answered.",
+      "winRoutePrint": "Shows the IPv4 routing table: default gateway, VPN routes and metrics.",
+      "winNetstat": "Lists all TCP/UDP connections and listening ports with the owning process ID.",
+      "winArp": "Shows the ARP table: IP and MAC addresses of devices contacted on the local network.",
+      "winWlan": "Shows the Wi-Fi connection status: network name (SSID), signal strength, channel and link speed.",
+      "winWinsockReset": "Resets the Winsock network layer to defaults; fixes problems left by broken VPN/proxy software. Requires a restart.",
+      "winIpReset": "Resets TCP/IP settings to defaults; manual IP settings are removed. Requires a restart.",
+      "macFlushDns": "Clears the DNS cache and reloads mDNSResponder. Use it when a domain resolves to an old or wrong IP.",
+      "macIfconfig": "Shows all network interfaces: IP addresses, MAC address and status.",
+      "macHardwarePorts": "Maps hardware ports to interface names (e.g. Wi-Fi = en0).",
+      "macDnsConfig": "Shows the DNS resolvers the system uses, including VPN-specific DNS settings.",
+      "macPing": "Sends 4 pings to Google DNS (8.8.8.8); shows internet reachability, latency and packet loss.",
+      "macTraceroute": "Lists the routers on the path to 8.8.8.8 (up to 15 hops), to find where the connection breaks.",
+      "macNslookup": "Resolves google.com with the system DNS server; shows whether DNS works.",
+      "macRoutes": "Shows the IPv4 routing table: default gateway and VPN routes.",
+      "macNetstat": "Lists all TCP connections and their states.",
+      "macListen": "Lists listening TCP ports and the programs that opened them.",
+      "macArp": "Shows the ARP table: IP and MAC addresses of devices contacted on the local network.",
+      "linuxFlushDns": "Clears the systemd-resolved DNS cache. Use it when a domain resolves to an old or wrong IP.",
+      "linuxIpAddr": "Shows all network interfaces: IP addresses, MAC address and status.",
+      "linuxIpRoute": "Shows the routing table: default gateway and VPN routes.",
+      "linuxResolvStatus": "Shows the DNS servers and search domains used per interface.",
+      "linuxNmcli": "Lists the devices NetworkManager sees and their connection state.",
+      "linuxPing": "Sends 4 pings to Google DNS (8.8.8.8); shows internet reachability, latency and packet loss.",
+      "linuxTracepath": "Shows the routers on the path to 8.8.8.8 and the path MTU (up to 15 hops).",
+      "linuxSs": "Lists listening TCP/UDP ports and their programs.",
+      "linuxNeigh": "Shows the neighbour (ARP) table: IP and MAC addresses of devices on the local network.",
+      "linuxRestartNm": "Restarts the NetworkManager service; all connections drop briefly and reconnect."
     }
   },
   "recovery": {

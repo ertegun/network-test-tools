@@ -1,6 +1,7 @@
 // Preload'un renderer'a açtığı API'nin tipi. Renderer yalnızca bu yüzeyi görür;
 // Node.js, Electron ya da dosya sistemine doğrudan erişemez.
 
+import type { QuickRunResult } from './commands';
 import type {
   ChangeStatus,
   ContextStrip,
@@ -86,6 +87,10 @@ export interface NetkitApi {
     records(): Promise<SmtpTestRecord[]>;
     test(req: SmtpRequest): Promise<SmtpTestResult>;
     clear(): Promise<SmtpTestRecord[]>;
+  };
+  commands: {
+    /** Hızlı komutlar listesinden (shared/commands.ts) bu sistemin bir komutunu çalıştırır; yönetici komutları yetki ister. */
+    run(id: string): Promise<QuickRunResult>;
   };
   settings: {
     get(): Promise<Settings>;

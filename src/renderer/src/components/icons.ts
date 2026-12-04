@@ -25,6 +25,7 @@ export { default as iconRouter } from '@iconify-icons/material-symbols/router';
 export { default as iconSend } from '@iconify-icons/material-symbols/send';
 export { default as iconSettings } from '@iconify-icons/material-symbols/settings';
 export { default as iconShield } from '@iconify-icons/material-symbols/shield-outline';
+export { default as iconTerminal } from '@iconify-icons/material-symbols/terminal';
 export { default as iconStop } from '@iconify-icons/material-symbols/stop';
 export { default as iconVpn } from '@iconify-icons/material-symbols/vpn-lock';
 export { default as iconWarning } from '@iconify-icons/material-symbols/warning-outline';

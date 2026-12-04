@@ -6,6 +6,7 @@
     "dns": "DNS değiştirici",
     "hosts": "Hosts yönetimi",
     "smtp": "SMTP test",
+    "commands": "Hızlı komutlar",
     "settings": "Ayarlar"
   },
   "common": {
@@ -302,6 +303,59 @@
         "required": "Alıcı gerekli.",
         "invalid": "Geçerli bir e-posta adresi girin."
       }
+    }
+  },
+  "commands": {
+    "os": "İşletim sistemi",
+    "osName": {
+      "win32": "Windows",
+      "darwin": "macOS",
+      "linux": "Linux"
+    },
+    "help": "Sık kullanılan ağ komutları. Yalnızca bu listedeki sabit komutlar çalıştırılır. \"Yönetici\" işaretli komutlar çalışmadan önce sistemin yetki penceresini açar ve denetim günlüğüne yazılır.",
+    "otherOs": "Bu bilgisayar {{os}} değil; komutlar yalnızca başvuru için gösteriliyor. Kopyalayıp o sistemde çalıştırabilirsiniz.",
+    "admin": "Yönetici",
+    "run": "Çalıştır",
+    "runAdmin": "Yetki iste ve çalıştır",
+    "exitCode": "Çıkış kodu: {{code}}",
+    "failed": "Çalıştırılamadı",
+    "noOutput": "(çıktı yok)",
+    "items": {
+      "winFlushDns": "DNS önbelleğini temizler. Bir alan adı eski ya da yanlış IP'ye gidiyorsa veya DNS/hosts değişikliğinin hemen etkili olmasını istiyorsanız kullanın.",
+      "winIpconfigAll": "Tüm ağ kartlarını ayrıntılı gösterir: IP, alt ağ maskesi, ağ geçidi, DNS sunucuları, MAC adresi ve DHCP kira süresi.",
+      "winDisplayDns": "DNS önbelleğindeki kayıtları listeler; bir alan adının hangi IP'ye çözüldüğünü görmek için.",
+      "winRenew": "DHCP sunucusundan IP adresini yeniler. IP alınamadığında (169.254.x.x) ya da ağ değiştirdikten sonra işe yarar.",
+      "winRelease": "DHCP'den alınan IP adresini bırakır. Bağlantı \"ipconfig /renew\" çalıştırılana kadar kopar.",
+      "winPing": "Google DNS'ine (8.8.8.8) 4 ping gönderir; internete erişim, gecikme ve paket kaybını gösterir.",
+      "winTracert": "8.8.8.8'e giden yoldaki yönlendiricileri (en çok 15 atlama) listeler; bağlantının nerede koptuğunu bulmak için.",
+      "winNslookup": "google.com'u sistem DNS sunucusuyla çözer; DNS'in çalışıp çalışmadığını ve hangi sunucunun yanıt verdiğini gösterir.",
+      "winRoutePrint": "IPv4 yönlendirme tablosunu gösterir: varsayılan ağ geçidi, VPN rotaları ve metrikler.",
+      "winNetstat": "Tüm TCP/UDP bağlantılarını ve dinleyen portları, sahip sürecin PID'iyle listeler.",
+      "winArp": "ARP tablosunu gösterir: yerel ağda iletişim kurulan cihazların IP ve MAC adresleri.",
+      "winWlan": "Wi-Fi bağlantısının durumunu gösterir: ağ adı (SSID), sinyal gücü, kanal ve bağlantı hızı.",
+      "winWinsockReset": "Winsock ağ katmanını varsayılana sıfırlar; bozuk VPN/proxy yazılımlarının bıraktığı sorunları giderir. Bilgisayarı yeniden başlatmak gerekir.",
+      "winIpReset": "TCP/IP ayarlarını varsayılana sıfırlar; elle yapılmış IP ayarları silinir. Bilgisayarı yeniden başlatmak gerekir.",
+      "macFlushDns": "DNS önbelleğini temizler ve mDNSResponder'ı yeniler. Bir alan adı eski ya da yanlış IP'ye gidiyorsa kullanın.",
+      "macIfconfig": "Tüm ağ arayüzlerini gösterir: IP adresleri, MAC adresi ve durum.",
+      "macHardwarePorts": "Donanım portlarını ve arayüz adlarını eşleştirir (ör. Wi-Fi = en0).",
+      "macDnsConfig": "Sistemin kullandığı DNS çözümleyicilerini ve VPN'e özel DNS ayarlarını gösterir.",
+      "macPing": "Google DNS'ine (8.8.8.8) 4 ping gönderir; internete erişim, gecikme ve paket kaybını gösterir.",
+      "macTraceroute": "8.8.8.8'e giden yoldaki yönlendiricileri (en çok 15 atlama) listeler; bağlantının nerede koptuğunu bulmak için.",
+      "macNslookup": "google.com'u sistem DNS sunucusuyla çözer; DNS'in çalışıp çalışmadığını gösterir.",
+      "macRoutes": "IPv4 yönlendirme tablosunu gösterir: varsayılan ağ geçidi ve VPN rotaları.",
+      "macNetstat": "Tüm TCP bağlantılarını ve durumlarını listeler.",
+      "macListen": "Dinleyen TCP portlarını ve onları açan programları listeler.",
+      "macArp": "ARP tablosunu gösterir: yerel ağda iletişim kurulan cihazların IP ve MAC adresleri.",
+      "linuxFlushDns": "systemd-resolved DNS önbelleğini temizler. Bir alan adı eski ya da yanlış IP'ye gidiyorsa kullanın.",
+      "linuxIpAddr": "Tüm ağ arayüzlerini gösterir: IP adresleri, MAC adresi ve durum.",
+      "linuxIpRoute": "Yönlendirme tablosunu gösterir: varsayılan ağ geçidi ve VPN rotaları.",
+      "linuxResolvStatus": "Arayüz başına kullanılan DNS sunucularını ve arama alan adlarını gösterir.",
+      "linuxNmcli": "NetworkManager'ın gördüğü cihazları ve bağlantı durumlarını listeler.",
+      "linuxPing": "Google DNS'ine (8.8.8.8) 4 ping gönderir; internete erişim, gecikme ve paket kaybını gösterir.",
+      "linuxTracepath": "8.8.8.8'e giden yoldaki yönlendiricileri ve yol MTU'sunu (en çok 15 atlama) gösterir.",
+      "linuxSs": "Dinleyen TCP/UDP portlarını ve programlarını listeler.",
+      "linuxNeigh": "Komşu (ARP) tablosunu gösterir: yerel ağdaki cihazların IP ve MAC adresleri.",
+      "linuxRestartNm": "NetworkManager servisini yeniden başlatır; tüm bağlantılar kısa süre kopar ve yeniden kurulur."
     }
   },
   "recovery": {

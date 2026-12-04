@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { NetworkSnapshot, PendingChangeJournal, Settings } from '../../shared/types';
-import { iconDashboard, iconDescription, iconDns, iconMail, iconNetworkCheck, iconRouter, iconSettings, iconWarning } from './components/icons';
+import { iconDashboard, iconDescription, iconDns, iconMail, iconNetworkCheck, iconRouter, iconSettings, iconTerminal, iconWarning } from './components/icons';
 import { Alert, Button, Dialog, Icon } from './components/ui';
 import i18n, { resolveLanguage } from './i18n';
 import { errorMessage } from './lib/format';
+import Commands from './pages/Commands';
 import Dashboard from './pages/Dashboard';
 import Dns from './pages/Dns';
 import Hosts from './pages/Hosts';
@@ -20,6 +21,7 @@ const PAGES = [
   { id: 'dns', icon: iconDns },
   { id: 'hosts', icon: iconDescription },
   { id: 'smtp', icon: iconMail },
+  { id: 'commands', icon: iconTerminal },
   { id: 'settings', icon: iconSettings },
 ] as const;
 type PageId = (typeof PAGES)[number]['id'];
@@ -125,6 +127,7 @@ export default function App() {
         {page === 'dns' && <Dns snapshot={snapshot} />}
         {page === 'hosts' && <Hosts />}
         {page === 'smtp' && <Smtp />}
+        {page === 'commands' && <Commands />}
         {page === 'settings' && <SettingsPage settings={settings} onChange={(p) => void changeSettings(p)} />}
       </main>
       <Dialog

@@ -5,6 +5,8 @@ import { DNS_PRESETS, saveDnsEntry } from '../core/dnsServers';
 import { PUBLIC_IP_SERVICES } from '../core/publicIp';
 import { runHelper } from '../helper';
 import { getPlatform } from '../platform';
+import { runQuickCommand } from '../platform/quickCommand';
+import { findQuickCommand, type QuickCommandResult, type QuickRunResult } from '../shared/commands';
 import type { ChangeStatus, DnsEntry, HostsGroup, Ipv4Config, NetProfile, PendingChangeJournal, ScanRequest, Settings, SmtpTestRecord } from '../shared/types';
 import { AuditLog } from './audit';
 import { ConfigService } from './config';
@@ -127,6 +129,13 @@ function startApp() {
   handle('smtp:records', () => smtp.records());
   handle('smtp:test', (req: unknown) => smtp.test(req));
   handle('smtp:clear', () => smtp.clear());
+  handle('commands:run', async (id: unknown): Promise<QuickRunResult> => {
+    const c = findQuickCommand(id, platform.id);
+    if (!c) throw new Error('unknown command');
+    if (!c.admin) return { ok: true, output: await runQuickCommand(c) };
+    const r = await privileged.run('command.run', { id: c.id });
+    return r.ok ? { ok: true, output: r.output as QuickCommandResult } : r;
+  });
   handle('settings:get', () => getSettings());
   handle('settings:set', async (patch: Partial<Settings>) => {
     const next = { ...(await getSettings()), ...sanitizeSettings(patch) };

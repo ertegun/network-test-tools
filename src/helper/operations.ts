@@ -5,6 +5,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { applyBlock, isValidEntry, MAX_HOSTS_FILE_BYTES } from '../core/hosts';
 import { isValidInterfaceName, isValidIPv4, normalizeMask, validateStaticConfig } from '../core/validate';
 import type { Platform } from '../platform';
+import { runQuickCommand } from '../platform/quickCommand';
+import { findQuickCommand, type QuickCommand } from '../shared/commands';
 import type { HostsEntry, Ipv4Config } from '../shared/types';
 import { applyDnsChecked, runConfirmableChange, type SessionContext } from './change';
 
@@ -127,6 +129,17 @@ export const OPERATIONS = {
       await platform.flushDns();
       return null;
     },
+  }),
+  /** Hızlı komutlar listesindeki yönetici komutlarından biri; serbest komut değil, yalnızca id. */
+  'command.run': defineOp({
+    parse(raw: unknown) {
+      const o = obj(raw);
+      onlyKeys(o, ['id']);
+      const c = findQuickCommand(o.id, process.platform);
+      if (!c?.admin) throw new InvalidParamsError('geçersiz komut');
+      return c;
+    },
+    run: (c: QuickCommand) => runQuickCommand(c),
   }),
   'hosts.writeBlock': defineOp({
     parse(raw: unknown) {

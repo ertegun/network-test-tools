@@ -66,6 +66,9 @@ const api: NetkitApi = {
     test: (req) => invoke('smtp:test', req),
     clear: () => invoke('smtp:clear'),
   },
+  commands: {
+    run: (id) => invoke('commands:run', id),
+  },
   settings: {
     get: () => invoke('settings:get'),
     set: (patch) => invoke('settings:set', patch),
