@@ -177,8 +177,8 @@ function startApp() {
   };
 
   app.whenReady().then(async () => {
-    // Renderer için izin istekleri (kamera, konum vb.) reddedilir.
-    session.defaultSession.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
+    // Renderer için izin istekleri (kamera, konum vb.) reddedilir; yalnızca Kopyala butonları için panoya yazmaya izin var.
+    session.defaultSession.setPermissionRequestHandler((_wc, perm, cb) => cb(perm === 'clipboard-sanitized-write'));
     monitor.start();
     await createWindow();
     app.on('activate', () => {
