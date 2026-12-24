@@ -1,16 +1,20 @@
-# v* tag'i push edilince üç platformda paketler; tüm build'ler başarılıysa tek bir GitHub Release yayınlar.
+# main'de package.json sürümü yükselince (v<sürüm> tag'i henüz yoksa) veya v* tag'i push edilince üç platformda paketler;
+# tüm build'ler başarılıysa tek bir GitHub Release yayınlar, tag yoksa onu da oluşturur.
 # Elle çalıştırma (workflow_dispatch) yalnızca paketler; çıktılar Actions "Artifacts" bölümünde kalır, Release açılmaz.
 name: Release
 
 on:
   push:
+    branches: [main]
     tags: ['v*']
+    # paths yalnız branch push'larını süzer, tag push'ları her zaman çalışır.
+    paths: [package.json]
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# Aynı tag için iki run çakışmasın; çalışan run iptal edilmez, yenisi sırada bekler.
+# Aynı ref için iki run çakışmasın; çalışan run iptal edilmez, yenisi sırada bekler.
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
@@ -20,22 +24,41 @@ jobs:
   preflight:
     name: Preflight
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      build: ${{ steps.version.outputs.build }}
+      publish: ${{ steps.version.outputs.publish }}
     steps:
       - uses: actions/checkout@v7
 
-      - name: Tag ile package.json sürümü aynı olmalı
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Sürümü ve yayınlanıp yayınlanmayacağını belirle
+        id: version
         shell: bash
         run: |
           expected="v$(node -p "require('./package.json').version")"
-          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME, package.json sürümüyle ($expected) uyuşmuyor"
-            exit 1
+          build=true
+          publish=true
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+              echo "::error::Tag $GITHUB_REF_NAME, package.json sürümüyle ($expected) uyuşmuyor"
+              exit 1
+            fi
+          elif [ "$GITHUB_EVENT_NAME" = push ]; then
+            existing=$(git ls-remote origin "refs/tags/$expected")
+            if [ -n "$existing" ]; then
+              echo "::notice::$expected zaten var, yeni sürüm yok"
+              build=false
+              publish=false
+            fi
+          else
+            publish=false
           fi
+          printf '%s\n' "tag=$expected" "build=$build" "publish=$publish" >> "$GITHUB_OUTPUT"
 
   build:
     name: Build (${{ matrix.os }})
     needs: preflight
+    if: needs.preflight.outputs.build == 'true'
     timeout-minutes: 30
     strategy:
       fail-fast: true
@@ -87,15 +110,15 @@ jobs:
             dist/*.dmg
             dist/*.AppImage
           if-no-files-found: error
-          # Tag'de dosyalar yalnız release job'una taşınır, 1 gün yeter; elle çalıştırmada indirilebilsin diye 7 gün.
-          retention-days: ${{ startsWith(github.ref, 'refs/tags/v') && 1 || 7 }}
+          # Yayında dosyalar yalnız release job'una taşınır, 1 gün yeter; elle çalıştırmada indirilebilsin diye 7 gün.
+          retention-days: ${{ needs.preflight.outputs.publish == 'true' && 1 || 7 }}
           # .exe/.dmg/.AppImage zaten sıkıştırılmış; yeniden sıkıştırmak yalnız süre harcar.
           compression-level: 0
 
   release:
     name: Publish release
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [preflight, build]
+    if: needs.preflight.outputs.publish == 'true'
     timeout-minutes: 10
     runs-on: ubuntu-latest
     permissions:
@@ -118,11 +141,13 @@ jobs:
       - name: Release notu
         run: |
           PREV=$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName // empty')
-          node scripts/release-notes.ts "$GITHUB_REF_NAME" $PREV > release-notes.md
+          node scripts/release-notes.ts "$GITHUB_SHA" $PREV > release-notes.md
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Release oluştur
-        run: gh release create "$GITHUB_REF_NAME" dist/* --title "NetKit $GITHUB_REF_NAME" --notes-file release-notes.md --verify-tag
+        # Tag yoksa --target commit'inde oluşturulur; GITHUB_TOKEN ile oluşan tag workflow'u yeniden tetiklemez.
+        run: gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "NetKit $TAG" --notes-file release-notes.md
         env:
+          TAG: ${{ needs.preflight.outputs.tag }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
