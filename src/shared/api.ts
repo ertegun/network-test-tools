@@ -21,6 +21,7 @@ import type {
   SmtpTestRecord,
   SmtpTestResult,
   TorSetupStatus,
+  UpdateInfo,
 } from './types';
 
 export type Unsubscribe = () => void;
@@ -96,5 +97,15 @@ export interface NetkitApi {
     get(): Promise<Settings>;
     set(patch: Partial<Settings>): Promise<Settings>;
     systemLocale(): Promise<string>;
+  };
+  update: {
+    /** Çalışan uygulamanın sürümü. */
+    current(): Promise<string>;
+    /** Yeni sürüm yoksa ya da denetlenemediyse null. */
+    check(): Promise<UpdateInfo | null>;
+    /** İndirir, kurar ve uygulamayı yeniden başlatır; macOS'ta sürüm sayfasını açar. */
+    install(): Promise<void>;
+    /** İndirme yüzdesi (0-100). */
+    onProgress(cb: (percent: number) => void): Unsubscribe;
   };
 }

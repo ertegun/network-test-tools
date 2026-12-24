@@ -363,6 +363,16 @@
     "revert": "Return to previous settings",
     "dismiss": "Ignore"
   },
+  "update": {
+    "available": "New version available: v{{version}}. The update will be downloaded and installed, then the app will restart.",
+    "availableManual": "New version available: v{{version}}. You can download and install it from the release page.",
+    "install": "Update",
+    "openPage": "Open release page",
+    "installing": "Updating… {{percent}}%",
+    "later": "Later",
+    "busy": "The update cannot be installed while a network change is in progress. Finish the change and try again.",
+    "failed": "Update failed: {{error}}"
+  },
   "settings": {
     "appearance": "Appearance",
     "language": "Language",

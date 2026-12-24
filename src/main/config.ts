@@ -39,8 +39,7 @@ export class ConfigService {
   }
 
   async apply(iface: string, cfg: Ipv4Config): Promise<ChangeStatus> {
-    const phase = this.status?.phase;
-    if (phase === 'applying' || phase === 'awaitingConfirm' || phase === 'rollingBack') throw new Error('changeInProgress');
+    if (this.isBusy()) throw new Error('changeInProgress');
     const v = await this.validate(iface, cfg);
     if (v.errors.length > 0) {
       // Geçersiz giriş yardımcıya hiç gitmez; yine de denetim günlüğüne düşmesi için doğrulama yardımcıda da tekrarlanır.
@@ -54,8 +53,7 @@ export class ConfigService {
 
   /** Yalnızca DNS sunucularını değiştirir (boş liste: DHCP); onay ve 15 sn geri alma IP değişikliğiyle aynı. */
   async applyDns(iface: string, dns: string[]): Promise<ChangeStatus> {
-    const phase = this.status?.phase;
-    if (phase === 'applying' || phase === 'awaitingConfirm' || phase === 'rollingBack') throw new Error('changeInProgress');
+    if (this.isBusy()) throw new Error('changeInProgress');
     const errors: string[] = [];
     if (!isValidInterfaceName(iface)) errors.push('invalidInterface');
     if (!Array.isArray(dns) || dns.length > 4 || dns.some((d) => !isValidIPv4(d))) errors.push('invalidDns');
@@ -108,6 +106,12 @@ export class ConfigService {
     if (!this.session || this.status?.phase !== 'awaitingConfirm') return false;
     this.session.command('confirm');
     return (await this.final)?.phase === 'confirmed';
+  }
+
+  /** Uygulanan, onay bekleyen ya da geri alınan bir değişiklik var. */
+  isBusy(): boolean {
+    const phase = this.status?.phase;
+    return phase === 'applying' || phase === 'awaitingConfirm' || phase === 'rollingBack';
   }
 
   currentStatus(): ChangeStatus | undefined {

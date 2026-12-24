@@ -363,6 +363,16 @@
     "revert": "Önceki ayara dön",
     "dismiss": "Yoksay"
   },
+  "update": {
+    "available": "Yeni sürüm var: v{{version}}. Güncelleme indirilip kurulur ve uygulama yeniden başlatılır.",
+    "availableManual": "Yeni sürüm var: v{{version}}. Sürüm sayfasından indirip kurabilirsiniz.",
+    "install": "Güncelle",
+    "openPage": "Sürüm sayfasını aç",
+    "installing": "Güncelleniyor… %{{percent}}",
+    "later": "Sonra",
+    "busy": "Ağ değişikliği sürerken güncelleme kurulamaz. Değişikliği tamamlayıp yeniden deneyin.",
+    "failed": "Güncelleme başarısız: {{error}}"
+  },
   "settings": {
     "appearance": "Görünüm",
     "language": "Dil",

@@ -74,6 +74,12 @@ const api: NetkitApi = {
     set: (patch) => invoke('settings:set', patch),
     systemLocale: () => invoke('settings:systemLocale'),
   },
+  update: {
+    current: () => invoke('update:current'),
+    check: () => invoke('update:check'),
+    install: () => invoke('update:install'),
+    onProgress: (cb) => subscribe('update:progress', cb),
+  },
 };
 
 contextBridge.exposeInMainWorld('netkit', api);

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { app, BrowserWindow, ipcMain, nativeTheme, session, shell, type IpcMainInvokeEvent } from 'electron';
+import { autoUpdater } from 'electron-updater';
 import { DNS_PRESETS, saveDnsEntry } from '../core/dnsServers';
 import { PUBLIC_IP_SERVICES } from '../core/publicIp';
 import { runHelper } from '../helper';
@@ -17,6 +18,7 @@ import { ScanManager } from './scan';
 import { SmtpService } from './smtp';
 import { JsonFile } from './store';
 import { DOCKER_DOWNLOAD_URL, torStarter } from './tor';
+import { RELEASES_URL, UpdateService } from './update';
 
 // --- Yetkili yardımcı modu: pencere açılmaz, istek işlenip çıkılır. ---
 const helperIdx = process.argv.indexOf(HELPER_FLAG);
@@ -78,6 +80,13 @@ function startApp() {
   const dnsList = async () => [...DNS_PRESETS, ...(await dnsFile.read())];
   const hosts = new HostsService(platform, privileged, new JsonFile<HostsGroup[]>(data('hosts-groups.json'), () => []), data('hosts-backups'));
   const smtp = new SmtpService(new JsonFile<SmtpTestRecord[]>(data('smtp-log.json'), () => []));
+  const update = new UpdateService({
+    updater: autoUpdater,
+    platform: process.platform,
+    openReleases: () => shell.openExternal(RELEASES_URL),
+    isBusy: () => config.isBusy(),
+  });
+  autoUpdater.on('download-progress', (p) => send('update:progress', p.percent));
   monitor.on('change', (s) => send('network:change', s));
 
   // Yalnızca uygulamanın kendi penceresinden gelen IPC kabul edilir.
@@ -148,6 +157,9 @@ function startApp() {
     return next;
   });
   handle('settings:systemLocale', () => app.getLocale());
+  handle('update:current', () => app.getVersion());
+  handle('update:check', () => update.check());
+  handle('update:install', () => update.install());
 
   const createWindow = async () => {
     nativeTheme.themeSource = (await getSettings()).theme;

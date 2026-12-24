@@ -25,7 +25,7 @@ Windows, macOS ve Linux'ta çalışan, Electron tabanlı tek bir masaüstü ağ 
 - UDP port taraması (yalnızca TCP).
 - Testleri belirli bir ağ kartından zorla çıkarmak. Trafik işletim sisteminin yönlendirmesiyle çıkar; uygulama hangi karttan çıkıldığını gösterir. İleride "gelişmiş ayar" olarak eklenebilir.
 - Paket yakalama (Wireshark benzeri) ve güvenlik açığı taraması.
-- Bulut hesabı, kullanıcı girişi, sunucu bağımlılığı. Uygulama tamamen yerel çalışır; tek dış bağımlılık public IP sorgusudur.
+- Bulut hesabı, kullanıcı girişi, sunucu bağımlılığı. Uygulama tamamen yerel çalışır; dış bağımlılıkları yalnızca public IP sorgusu ve GitHub Releases üzerinden güncelleme denetimidir.
 
 **Başarı kriterleri**
 
@@ -286,6 +286,6 @@ Fazlar sırayla ilerler; bir sonraki faza kapıdaki koşul sağlanınca geçilir
 - **Responsif:** her yeni/değişen ekran daralan pencerede kullanılabilir olmalı (varsayılan 1280 px'ten `minWidth` 960 px'e kadar): taşma, üst üste binme ve sayfada yatay kaydırma yok; sığmayan alan alt satıra kayar. Bu kontrol (TR ve EN metinle) yapılmadan iş bitmiş sayılmaz.
 - Form satırları `flex flex-wrap items-end` + alan başına `min-w-0 flex-[büyüme_küçülme_taban]` ile kurulur (alanlar alt kenardan hizalanır).
 - **Form elemanları:** yeni form elemanı yalnız `components/ui.tsx`'teki ortak çerçeveli bileşenlerle yapılır: `Input`, `Select`, `Textarea` (outlined, etiket çerçevenin üst kenarında), açma/kapama için `Switch`. Sayfalarda ham `<input>`, `<select>`, `<textarea>` yazılmaz (`tests/formFields.test.ts` kontrol eder). Tek satırlı alanlar 40 px; `Textarea` yüksekliği `className` ile serbest.
-- Kendiliğinden yapılan tek dış istek public IP sorgusudur (ayarlardan kapatılabilir).
+- Kendiliğinden yapılan dış istekler: public IP sorgusu (ayarlardan kapatılabilir) ve açılışta GitHub Releases'tan güncelleme denetimi (`src/main/update.ts`). İndirme ve kurulum yalnızca kullanıcı isteyince başlar; macOS'ta sürüm sayfası açılır (paket Apple sertifikasıyla imzalı değil).
 - **Yalnız main:** kodu yalnız Claude yazar; yeni dal, worktree ya da PR açılmaz, doğrudan `main`e commit edilir.
 - **Push:** her commit sonrası `git push origin main` (`origin` = github.com/ertegun/network-test-tools, tek remote); push edilmeyen iş bitmiş sayılmaz.

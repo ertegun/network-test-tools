@@ -130,6 +130,12 @@ export interface ChangeStatus {
   error?: string;
 }
 
+export interface UpdateInfo {
+  version: string;
+  /** false: uygulama içinden kurulamaz (macOS), sürüm sayfası açılır. */
+  canInstall: boolean;
+}
+
 export interface PendingChangeJournal {
   interfaceName: string;
   previous: Ipv4Config;

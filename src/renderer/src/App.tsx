@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { NetworkSnapshot, PendingChangeJournal, Settings } from '../../shared/types';
 import { iconDashboard, iconDescription, iconDns, iconMail, iconNetworkCheck, iconRouter, iconSettings, iconTerminal, iconWarning } from './components/icons';
 import { Alert, Button, Dialog, Icon } from './components/ui';
+import { UpdateBanner } from './components/UpdateBanner';
 import i18n, { resolveLanguage } from './i18n';
 import { errorMessage } from './lib/format';
 import Commands from './pages/Commands';
@@ -39,6 +40,7 @@ export default function App() {
   const [snapshot, setSnapshot] = useState<NetworkSnapshot>();
   const [recovery, setRecovery] = useState<PendingChangeJournal | null>(null);
   const [recoveryError, setRecoveryError] = useState<string>();
+  const [version, setVersion] = useState<string>();
 
   useEffect(() => {
     void Promise.all([window.netkit.settings.get(), window.netkit.settings.systemLocale()]).then(([s, loc]) => {
@@ -47,6 +49,7 @@ export default function App() {
     });
     void window.netkit.network.snapshot().then(setSnapshot);
     void window.netkit.config.pendingRecovery().then(setRecovery);
+    void window.netkit.update.current().then(setVersion);
     const unsubscribeNetwork = window.netkit.network.onChange(setSnapshot);
     const unsubscribeConfig = window.netkit.config.onStatus((status) => {
       if (status.phase === 'confirmed' || status.phase === 'rolledBack') {
@@ -90,7 +93,10 @@ export default function App() {
   return (
     <div className="flex h-full">
       <nav className="flex w-56 shrink-0 flex-col gap-1 border-r border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-gray-900">
-        <div className="mb-4 px-2 text-lg font-bold text-blue-600 dark:text-blue-400">NetKit</div>
+        <div className="mb-4 flex items-baseline gap-2 px-2">
+          <span className="text-lg font-bold text-blue-600 dark:text-blue-400">NetKit</span>
+          {version && <span className="text-xs text-gray-500 dark:text-gray-400">v{version}</span>}
+        </div>
         {PAGES.map((p) => (
           <button
             key={p.id}
@@ -106,6 +112,7 @@ export default function App() {
         ))}
       </nav>
       <main className="flex-1 overflow-auto p-6">
+        <UpdateBanner />
         {recovery && (
           <Alert color="amber" icon={iconWarning} className="mb-4">
             <div className="flex flex-wrap items-center gap-3">

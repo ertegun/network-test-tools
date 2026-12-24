@@ -99,6 +99,7 @@ jobs:
       - run: npm test
 
       # Sertifika yok: Windows/Linux imzasız, macOS ad-hoc imzalı (package.json > build.mac.identity "-").
+      # latest*.yml ve blockmap dosyalarını uygulama içi güncelleme (electron-updater) okur; Release'e eklenmeleri şart.
       - name: Paketle
         run: npm run dist
 
@@ -109,6 +110,8 @@ jobs:
             dist/*.exe
             dist/*.dmg
             dist/*.AppImage
+            dist/*.blockmap
+            dist/latest*.yml
           if-no-files-found: error
           # Yayında dosyalar yalnız release job'una taşınır, 1 gün yeter; elle çalıştırmada indirilebilsin diye 7 gün.
           retention-days: ${{ needs.preflight.outputs.publish == 'true' && 1 || 7 }}
