@@ -225,10 +225,13 @@ Uygulama 10 modülden oluşur. Her modül sol menüde ayrı bir sayfadır. Tüm 
 
 &#91;embedded content: yol haritası · 4 faz, 3 kapı\]
 
-**İş sırası** (yapılanlar: M1, M2, M7, M8, DNS değiştirici, SMTP testi, hızlı komutlar):
+**İş sırası** (yapılanlar: M1, M2, M7, M8, DNS değiştirici, SMTP testi, hızlı komutlar, uygulama içi güncelleme, M4'ten canlı ping):
 
-1. M4 — Bağlantı teşhisi (sürekli ping, traceroute/MTR, MTU, HTTP/TLS kontrolü)
-2. M6 — Teşhis raporu (PDF/PNG; M4 sonuçlarını kullanır)
+1. M4 — HTTP/TLS kontrolü (sertifika bitiş tarihi, yanıt süresi aşamaları)
+2. M4 — Traceroute/MTR ve MTU testi
+3. M6 — Teşhis raporu (PDF/PNG; M4 sonuçlarını kullanır)
+4. M3 — Ağ keşfi (cihazların IP, MAC ve üretici listesi)
+5. M9 — Aktif bağlantılar ve dinleyen portlar (portu kullanan program)
 
 Fazlar sırayla ilerler; bir sonraki faza kapıdaki koşul sağlanınca geçilir. Süre tahminleri ekip tarafından ilk prototipten sonra eklenecek.
 

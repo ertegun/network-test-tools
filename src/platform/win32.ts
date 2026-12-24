@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import type { IfaceDetails } from '../core/interfaces';
 import { normalizeMask, prefixToMask } from '../core/validate';
 import type { Ipv4Config } from '../shared/types';
-import { run, runAll, type Runner } from './exec';
+import { pingLatency, run, runAll, type Runner } from './exec';
 import type { Platform } from './types';
 
 // Sabit betik: kullanıcı girdisi içermez.
@@ -96,12 +96,16 @@ export function win32DnsCommands(iface: string, dns: string[]): string[][] {
   ];
 }
 
+// "time=5ms TTL=57", "süre<1ms TTL=128": birim ve sözcükler sistem diline göre değişir, bu yüzden TTL'den hemen önceki sayı alınır.
+const PING_TIME = /[=<](\d+)\s?[^\s\d=<]*\s+TTL=/i;
+
 export function createWin32(runner: Runner = run): Platform {
   const details = async () => {
     const r = await runner('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', DETAILS_SCRIPT], { timeoutMs: 20_000 });
     if (r.code !== 0 || !r.stdout.trim()) throw new Error(`Get-NetAdapter başarısız: ${r.stderr.trim()}`);
     return parseWinDetails(r.stdout);
   };
+  const pingOnce = (ip: string, timeoutMs: number) => runner('ping', ['-n', '1', '-w', String(timeoutMs), ip], { timeoutMs: timeoutMs + 3000 });
   return {
     id: 'win32',
     hostsPath: () => join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'drivers', 'etc', 'hosts'),
@@ -121,10 +125,11 @@ export function createWin32(runner: Runner = run): Platform {
       return { mode: 'static', ip: d.ip, mask: prefixToMask(d.prefix), gateway: d.gateway, dns: d.staticDns ?? [] };
     },
     ping: async (ip, timeoutMs) => {
-      const r = await runner('ping', ['-n', '1', '-w', String(timeoutMs), ip], { timeoutMs: timeoutMs + 3000 });
+      const r = await pingOnce(ip, timeoutMs);
       // "Hedef ana bilgisayara ulaşılamıyor" yanıtında da çıkış kodu 0 olabilir; TTL aranır.
       return r.code === 0 && /TTL=/i.test(r.stdout);
     },
+    pingMs: async (ip, timeoutMs) => pingLatency(await pingOnce(ip, timeoutMs), PING_TIME),
     applyIpv4: (iface, cfg) => runAll(runner, win32Ipv4Commands(iface, cfg), { timeoutMs: 30_000 }),
     applyDns: (iface, dns) => runAll(runner, win32DnsCommands(iface, dns), { timeoutMs: 30_000 }),
     flushDns: () => runAll(runner, [['ipconfig', '/flushdns']]),

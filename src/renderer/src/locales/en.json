@@ -2,6 +2,7 @@
   "nav": {
     "dashboard": "Network overview",
     "portTest": "Port test",
+    "diagnosis": "Connection diagnosis",
     "config": "Network configuration",
     "dns": "DNS changer",
     "hosts": "Hosts manager",
@@ -103,6 +104,42 @@
       "daemonOff": "Docker is not running. Start Docker Desktop and try again.",
       "error": "Could not start Tor: {{message}}",
       "download": "Download Docker Desktop"
+    }
+  },
+  "diagnosis": {
+    "title": "Live ping",
+    "help": "Targets are pinged once per second. To locate a problem, watch the gateway and at least one external target together. The chart covers the last 120 packets, the statistics the last hour.",
+    "targetInput": "Target (IPv4 or domain name)",
+    "watch": "Watch",
+    "gateway": "Gateway",
+    "internet": "Internet",
+    "target": "Target",
+    "sent": "Sent",
+    "lost": "Lost",
+    "last": "Last",
+    "minAvgMax": "Min / avg / max",
+    "loss": "Packet loss",
+    "lossValue": "{{percent}}% ({{lost}}/{{sent}})",
+    "jitterHelp": "Jitter: the average difference between the latencies of two consecutive replies. When it is high, voice and video calls stutter.",
+    "lostPacket": "Lost packet",
+    "chartLabel": "Latency chart for {{target}}",
+    "stop": "Stop",
+    "resume": "Resume",
+    "remove": "Remove",
+    "copySummary": "Copy summary",
+    "verdict": {
+      "waiting": "To locate a problem, watch the gateway and at least one external target for at least 10 seconds.",
+      "ok": "No significant loss to external targets in the last 30 packets.",
+      "local": "Both the gateway and external targets are losing packets: the problem is most likely in the local network (Wi-Fi, cable or router).",
+      "internet": "The gateway is fine but external targets are losing packets: the problem is most likely in the internet connection or at the target.",
+      "target": "Only some external targets are losing packets: the problem is most likely at those targets or on the way to them. Some servers never reply to ping."
+    },
+    "errors": {
+      "invalidTarget": "Enter a valid IPv4 address or domain name.",
+      "unresolved": "The domain name could not be resolved to an IPv4 address.",
+      "alreadyRunning": "This target is already being watched.",
+      "tooManyTargets": "At most {{max}} targets can be watched.",
+      "pingUnavailable": "The system ping command could not be run."
     }
   },
   "presets": {

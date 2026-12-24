@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { NetworkSnapshot, PendingChangeJournal, Settings } from '../../shared/types';
-import { iconDashboard, iconDescription, iconDns, iconMail, iconNetworkCheck, iconRouter, iconSettings, iconTerminal, iconWarning } from './components/icons';
+import { iconDashboard, iconDescription, iconDns, iconMail, iconMonitor, iconNetworkCheck, iconRouter, iconSettings, iconTerminal, iconWarning } from './components/icons';
 import { Alert, Button, Dialog, Icon } from './components/ui';
 import { UpdateBanner } from './components/UpdateBanner';
 import i18n, { resolveLanguage } from './i18n';
 import { errorMessage } from './lib/format';
 import Commands from './pages/Commands';
 import Dashboard from './pages/Dashboard';
+import Diagnosis from './pages/Diagnosis';
 import Dns from './pages/Dns';
 import Hosts from './pages/Hosts';
 import NetConfig from './pages/NetConfig';
@@ -18,6 +19,7 @@ import Smtp from './pages/Smtp';
 const PAGES = [
   { id: 'dashboard', icon: iconDashboard },
   { id: 'portTest', icon: iconNetworkCheck },
+  { id: 'diagnosis', icon: iconMonitor },
   { id: 'config', icon: iconRouter },
   { id: 'dns', icon: iconDns },
   { id: 'hosts', icon: iconDescription },
@@ -130,6 +132,10 @@ export default function App() {
         <h1 className="mb-4 text-xl font-semibold">{t(`nav.${page}`)}</h1>
         {page === 'dashboard' && <Dashboard snapshot={snapshot} onSnapshot={setSnapshot} />}
         {page === 'portTest' && <PortTest snapshot={snapshot} />}
+        {/* Başka sayfaya geçince izleme ve toplanan örnekler kaybolmasın diye kaldırılmaz, gizlenir. */}
+        <div className={page === 'diagnosis' ? '' : 'hidden'}>
+          <Diagnosis snapshot={snapshot} />
+        </div>
         {page === 'config' && <NetConfig snapshot={snapshot} />}
         {page === 'dns' && <Dns snapshot={snapshot} />}
         {page === 'hosts' && <Hosts />}

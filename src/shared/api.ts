@@ -2,6 +2,7 @@
 // Node.js, Electron ya da dosya sistemine doğrudan erişemez.
 
 import type { QuickRunResult } from './commands';
+import type { PingSample } from './ping';
 import type {
   ChangeStatus,
   ContextStrip,
@@ -45,6 +46,12 @@ export interface NetkitApi {
     stop(scanId: string): Promise<void>;
     onProgress(cb: (batch: ScanProgress[]) => void): Unsubscribe;
     onFinished(cb: (f: ScanFinished) => void): Unsubscribe;
+  };
+  ping: {
+    /** IPv4 adresi ya da alan adını saniyede bir ping'ler; hata kodları diagnosis.errors altında. */
+    start(target: string): Promise<{ target: string; ip: string }>;
+    stop(ip: string): Promise<void>;
+    onSample(cb: (s: PingSample) => void): Unsubscribe;
   };
   config: {
     support(): Promise<{ supported: boolean; reason?: string }>;

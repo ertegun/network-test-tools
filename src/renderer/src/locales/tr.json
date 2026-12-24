@@ -2,6 +2,7 @@
   "nav": {
     "dashboard": "Ağ bilgi paneli",
     "portTest": "Port testi",
+    "diagnosis": "Bağlantı teşhisi",
     "config": "Ağ yapılandırması",
     "dns": "DNS değiştirici",
     "hosts": "Hosts yönetimi",
@@ -103,6 +104,42 @@
       "daemonOff": "Docker çalışmıyor. Docker Desktop'ı başlatıp tekrar deneyin.",
       "error": "Tor başlatılamadı: {{message}}",
       "download": "Docker Desktop'ı indir"
+    }
+  },
+  "diagnosis": {
+    "title": "Canlı ping",
+    "help": "Hedefler saniyede bir ping'lenir. Sorunun yerini görmek için ağ geçidini ve en az bir dış hedefi birlikte izleyin. Grafik son 120 paketi, istatistikler son 1 saati kapsar.",
+    "targetInput": "Hedef (IPv4 veya alan adı)",
+    "watch": "İzle",
+    "gateway": "Ağ geçidi",
+    "internet": "İnternet",
+    "target": "Hedef",
+    "sent": "Gönderilen",
+    "lost": "Kayıp",
+    "last": "Son",
+    "minAvgMax": "Min / ort / maks",
+    "loss": "Paket kaybı",
+    "lossValue": "%{{percent}} ({{lost}}/{{sent}})",
+    "jitterHelp": "Jitter: art arda gelen iki yanıtın gecikmeleri arasındaki ortalama fark. Yüksekse görüntülü ve sesli görüşmeler takılır.",
+    "lostPacket": "Kayıp paket",
+    "chartLabel": "{{target}} gecikme grafiği",
+    "stop": "Durdur",
+    "resume": "Devam et",
+    "remove": "Kaldır",
+    "copySummary": "Özeti kopyala",
+    "verdict": {
+      "waiting": "Sorunun yerini belirlemek için ağ geçidi ve en az bir dış hedef en az 10 saniye izlenmeli.",
+      "ok": "Son 30 pakette dış hedeflerde belirgin kayıp yok.",
+      "local": "Hem ağ geçidinde hem dış hedeflerde kayıp var: sorun büyük olasılıkla yerel ağda (Wi-Fi, kablo ya da modem).",
+      "internet": "Ağ geçidi sorunsuz, dış hedeflerde kayıp var: sorun büyük olasılıkla internet bağlantısında ya da hedefte.",
+      "target": "Yalnızca bazı dış hedeflerde kayıp var: sorun büyük olasılıkla o hedeflerde ya da onlara giden yolda. Bazı sunucular ping'e hiç yanıt vermez."
+    },
+    "errors": {
+      "invalidTarget": "Geçerli bir IPv4 adresi veya alan adı girin.",
+      "unresolved": "Alan adı IPv4 adresine çözülemedi.",
+      "alreadyRunning": "Bu hedef zaten izleniyor.",
+      "tooManyTargets": "En fazla {{max}} hedef izlenebilir.",
+      "pingUnavailable": "Sistemdeki ping komutu çalıştırılamadı."
     }
   },
   "presets": {

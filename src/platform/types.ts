@@ -18,6 +18,8 @@ export interface Platform {
   readIpv4Config(iface: string): Promise<Ipv4Config>;
   /** Tek ICMP yankısı; yanıt gelirse true. */
   ping(ip: string, timeoutMs: number): Promise<boolean>;
+  /** Tek ICMP yankısının gecikmesi (ms); yanıt yoksa null, ping komutu çalıştırılamazsa hata. */
+  pingMs(ip: string, timeoutMs: number): Promise<number | null>;
   // --- Aşağıdakiler yalnızca yetkili yardımcıdan çağrılır ---
   applyIpv4(iface: string, cfg: Ipv4Config): Promise<void>;
   /** Yalnızca DNS sunucularını yazar; boş liste DNS'i DHCP'ye döndürür. */

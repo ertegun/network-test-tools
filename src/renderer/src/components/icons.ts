@@ -17,6 +17,7 @@ export { default as iconInfo } from '@iconify-icons/material-symbols/info-outlin
 export { default as iconLan } from '@iconify-icons/material-symbols/lan';
 export { default as iconLock } from '@iconify-icons/material-symbols/lock-outline';
 export { default as iconMail } from '@iconify-icons/material-symbols/mail-outline';
+export { default as iconMonitor } from '@iconify-icons/material-symbols/monitor-heart-outline';
 export { default as iconNetworkCheck } from '@iconify-icons/material-symbols/network-check';
 export { default as iconPlay } from '@iconify-icons/material-symbols/play-arrow';
 export { default as iconPublic } from '@iconify-icons/material-symbols/public';

@@ -36,3 +36,13 @@ export async function runAll(runner: Runner, commands: readonly (readonly string
     if (r.code !== 0) throw new Error(`${cmd} ${args[0] ?? ''} başarısız (${r.code}): ${(r.stderr || r.stdout).trim().slice(0, 300)}`);
   }
 }
+
+/** `ping` çıktısındaki gecikme; komut hiç başlatılamadıysa (ör. kurulu değil) hata verir. */
+export function pingLatency(r: ExecResult, pattern: RegExp): number | null {
+  if (/\bENOENT\b/.test(r.stderr)) throw new Error('ping çalıştırılamadı');
+  const m = pattern.exec(r.stdout);
+  return m ? Number(m[1].replace(',', '.')) : null;
+}
+
+/** Linux ve macOS: "time=5.12 ms". */
+export const UNIX_PING_TIME = /[=<]\s*(\d+(?:[.,]\d+)?)\s*ms/;

@@ -10,6 +10,7 @@ export function fakePlatform(hostsPath = '/nonexistent/hosts'): Platform {
     configSupport: vi.fn(async () => ({ supported: true })),
     readIpv4Config: vi.fn(async () => ({ mode: 'dhcp' as const, dns: [] })),
     ping: vi.fn(async () => false),
+    pingMs: vi.fn(async () => null),
     applyIpv4: vi.fn(async () => undefined),
     applyDns: vi.fn(async () => undefined),
     flushDns: vi.fn(async () => undefined),

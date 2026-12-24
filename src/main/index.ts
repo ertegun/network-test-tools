@@ -13,6 +13,7 @@ import { AuditLog } from './audit';
 import { ConfigService } from './config';
 import { HostsService } from './hosts';
 import { NetworkMonitor } from './network';
+import { PingService } from './ping';
 import { createElevator, HELPER_FLAG, PrivilegedRunner } from './privileged';
 import { ScanManager } from './scan';
 import { SmtpService } from './smtp';
@@ -69,6 +70,7 @@ function startApp() {
   };
 
   const scans = new ScanManager({ progress: (b) => send('scan:progress', b), finished: (f) => send('scan:finished', f) });
+  const ping = new PingService(platform, (s) => send('ping:sample', s));
   const config = new ConfigService(
     platform,
     privileged,
@@ -104,6 +106,8 @@ function startApp() {
   });
   handle('scan:start', async (req: ScanRequest) => scans.start(req, await monitor.snapshot()));
   handle('scan:stop', (id: string) => scans.stop(id));
+  handle('ping:start', (target: unknown) => ping.start(target));
+  handle('ping:stop', (ip: string) => ping.stop(ip));
   const startTor = torStarter();
   handle('tor:start', () => startTor());
   handle('tor:openDockerDownload', () => shell.openExternal(DOCKER_DOWNLOAD_URL));
@@ -200,6 +204,7 @@ function startApp() {
 
   app.on('window-all-closed', () => {
     scans.stopAll();
+    ping.stopAll();
     monitor.stop();
     if (process.platform !== 'darwin') app.quit();
   });

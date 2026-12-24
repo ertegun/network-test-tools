@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { darwinDnsCommands, darwinIpv4Commands, parseDefaultRoutes, parseDnsServers, parseGetInfo, parseHardwarePorts, parseScutilDns } from '../src/platform/darwin';
+import { createDarwin, darwinDnsCommands, darwinIpv4Commands, parseDefaultRoutes, parseDnsServers, parseGetInfo, parseHardwarePorts, parseScutilDns } from '../src/platform/darwin';
 import type { Runner } from '../src/platform/exec';
 import { createLinux, linuxDnsCommands, linuxIpv4Commands, parseConnectionShow, parseDeviceShow, parseNmcliDevices, splitTerse } from '../src/platform/linux';
 import { createWin32, parseWinDetails, win32DnsCommands, win32Ipv4Commands } from '../src/platform/win32';
@@ -44,6 +44,25 @@ describe('Windows', () => {
     const unreachable = createWin32(async () => ({ stdout: 'Reply from 192.168.1.2: Destination host unreachable.', stderr: '', code: 0 }));
     expect(await reply.ping('1.1.1.1', 1000)).toBe(true);
     expect(await unreachable.ping('192.168.1.50', 1000)).toBe(false);
+  });
+
+  it('ping gecikmesi sistem dilinden bağımsız okunur, yanıt yoksa null', async () => {
+    const ms = (stdout: string) => createWin32(async () => ({ stdout, stderr: '', code: 0 })).pingMs('1.1.1.1', 1000);
+    expect(await ms('Reply from 1.1.1.1: bytes=32 time=5ms TTL=57')).toBe(5);
+    expect(await ms('1.1.1.1 cevab\ufffd: bayt=32 s\ufffdre<1ms TTL=128\r\n    En Az = 0ms')).toBe(1);
+    expect(await ms('R\ufffdponse de 1.1.1.1 : octets=32 temps=14 ms TTL=57')).toBe(14);
+    expect(await ms('\ufffd 1.1.1.1: \ufffd=32 \ufffd=7\ufffd\ufffd TTL=57')).toBe(7);
+    expect(await ms('Reply from 192.168.1.2: Destination host unreachable.')).toBeNull();
+    expect(await ms('Request timed out.')).toBeNull();
+  });
+});
+
+describe('ping gecikmesi (Linux, macOS)', () => {
+  it.each([createLinux, createDarwin])('süreyi okur; yanıtsız null; komut yoksa hata', async (create) => {
+    const ms = (stdout: string, stderr = '') => create(async () => ({ stdout, stderr, code: 0 })).pingMs('1.1.1.1', 1000);
+    expect(await ms('64 bytes from 1.1.1.1: icmp_seq=1 ttl=57 time=5.12 ms\n\nrtt min/avg/max/mdev = 5.120/5.120/5.120/0.000 ms')).toBe(5.12);
+    expect(await ms('1 packets transmitted, 0 received, 100% packet loss, time 0ms')).toBeNull();
+    await expect(ms('', 'spawn ping ENOENT')).rejects.toThrow();
   });
 });
 

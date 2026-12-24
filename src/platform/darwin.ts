@@ -3,7 +3,7 @@
 import type { IfaceDetails } from '../core/interfaces';
 import { isValidIPv4 } from '../core/validate';
 import type { Ipv4Config } from '../shared/types';
-import { run, runAll, type Runner } from './exec';
+import { pingLatency, run, runAll, type Runner, UNIX_PING_TIME } from './exec';
 import type { Platform } from './types';
 
 /** "Hardware Port: Wi-Fi\nDevice: en0" bloklarından aygıt → servis adı eşlemesi. */
@@ -86,6 +86,8 @@ export function createDarwin(runner: Runner = run): Platform {
     if (!service) throw new Error(`Ağ servisi bulunamadı: ${iface}`);
     return service;
   };
+  const pingOnce = (ip: string, timeoutMs: number) =>
+    runner('ping', ['-c', '1', '-W', String(timeoutMs), ip], { timeoutMs: timeoutMs + 3000 });
   return {
     id: 'darwin',
     hostsPath: () => '/etc/hosts',
@@ -129,7 +131,8 @@ export function createDarwin(runner: Runner = run): Platform {
       if (!i.ip || !i.mask) throw new Error(`IPv4 ayarı okunamadı: ${iface}`);
       return { mode: 'static', ip: i.ip, mask: i.mask, gateway: i.gateway, dns: servers };
     },
-    ping: async (ip, timeoutMs) => (await runner('ping', ['-c', '1', '-W', String(timeoutMs), ip], { timeoutMs: timeoutMs + 3000 })).code === 0,
+    ping: async (ip, timeoutMs) => (await pingOnce(ip, timeoutMs)).code === 0,
+    pingMs: async (ip, timeoutMs) => pingLatency(await pingOnce(ip, timeoutMs), UNIX_PING_TIME),
     applyIpv4: async (iface, cfg) => runAll(runner, darwinIpv4Commands(await serviceFor(iface), cfg), { timeoutMs: 30_000 }),
     applyDns: async (iface, dns) => runAll(runner, darwinDnsCommands(await serviceFor(iface), dns), { timeoutMs: 30_000 }),
     flushDns: () => runAll(runner, [['dscacheutil', '-flushcache'], ['killall', '-HUP', 'mDNSResponder']]),

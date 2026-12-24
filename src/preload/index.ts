@@ -28,6 +28,11 @@ const api: NetkitApi = {
     onProgress: (cb) => subscribe('scan:progress', cb),
     onFinished: (cb) => subscribe('scan:finished', cb),
   },
+  ping: {
+    start: (target) => invoke('ping:start', target),
+    stop: (ip) => invoke('ping:stop', ip),
+    onSample: (cb) => subscribe('ping:sample', cb),
+  },
   config: {
     support: () => invoke('config:support'),
     read: (iface) => invoke('config:read', iface),

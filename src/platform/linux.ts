@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import type { IfaceDetails } from '../core/interfaces';
 import { normalizeMask, maskToPrefix, prefixToMask } from '../core/validate';
 import type { IfaceKind, Ipv4Config } from '../shared/types';
-import { run, runAll, type Runner } from './exec';
+import { pingLatency, run, runAll, type Runner, UNIX_PING_TIME } from './exec';
 import type { Platform } from './types';
 
 /** nmcli -t çıktısında ':' ayırıcıdır, değer içindeki ':' "\:" olarak kaçırılır. */
@@ -100,6 +100,8 @@ export function createLinux(runner: Runner = run): Platform {
     if (!conn) throw new Error(`NetworkManager bağlantısı bulunamadı: ${iface}`);
     return conn;
   };
+  const pingOnce = (ip: string, timeoutMs: number) =>
+    runner('ping', ['-c', '1', '-W', String(Math.max(1, Math.ceil(timeoutMs / 1000))), ip], { timeoutMs: timeoutMs + 3000 });
   return {
     id: 'linux',
     hostsPath: () => '/etc/hosts',
@@ -130,8 +132,8 @@ export function createLinux(runner: Runner = run): Platform {
       if (r.code !== 0) throw new Error(`Bağlantı okunamadı: ${conn}`);
       return parseConnectionShow(r.stdout);
     },
-    ping: async (ip, timeoutMs) =>
-      (await runner('ping', ['-c', '1', '-W', String(Math.max(1, Math.ceil(timeoutMs / 1000))), ip], { timeoutMs: timeoutMs + 3000 })).code === 0,
+    ping: async (ip, timeoutMs) => (await pingOnce(ip, timeoutMs)).code === 0,
+    pingMs: async (ip, timeoutMs) => pingLatency(await pingOnce(ip, timeoutMs), UNIX_PING_TIME),
     applyIpv4: async (iface, cfg) => runAll(runner, linuxIpv4Commands(await connectionFor(iface), cfg), { timeoutMs: 30_000 }),
     applyDns: async (iface, dns) => runAll(runner, linuxDnsCommands(await connectionFor(iface), dns), { timeoutMs: 30_000 }),
     flushDns: async () => {
